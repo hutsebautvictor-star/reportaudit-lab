@@ -1,0 +1,25 @@
+{
+  "tag": "v1.0.0",
+  "commit": "a9c2ef106be06f387b778c23b19e3c14cff523a9",
+  "release": "https://github.com/hutsebautvictor-star/reportaudit-lab/releases/tag/v1.0.0",
+  "workflow": "https://github.com/hutsebautvictor-star/reportaudit-lab/actions/runs/46298808762",
+  "published_at": "2026-11-29T19:04:49Z",
+  "cli_version": "2.106.0",
+  "cli_archive_sha256": "a476449fa9625413c54a3734eded62e9e480e49f421ff08e7f3b3879c059a033",
+  "assets": {
+    "reportaudit-1.0.0.tar.gz": "d9bda9b35166a1a5b1b5f1e599a33713854dcd5ac4aa179a8a67222a65a25902",
+    "reportaudit-sbom.cdx.json": "07064765d809ef46b18049d038dc1d0c5815b81da14e197a4da7df418d1617de",
+    "SHA256SUMS": "c73757ce147542a7db8baa48002959d27d2717f74bac382aa452483d07e93dfa",
+    "reportaudit-provenance.sigstore.json": "a35d5c438bb5a11d0f00704086009b893f8e89c8d28bb7b375bfce83a5daf4df",
+    "reportaudit-sbom.sigstore.json": "abb56431b1c79b4e6758de59df027bf08562bae82d59bf91810625d798d38ea7"
+  },
+  "checksum_verification": true,
+  "attestations_verified": [
+    "https://slsa.dev/provenance/v1",
+    "https://cyclonedx.org/bom"
+  ],
+  "source_ref": "refs/tags/v1.0.0",
+  "signer_workflow": "hutsebautvictor-star/reportaudit-lab/.github/workflows/publicar-version.yml",
+  "altered_archive_sha256": "54ecec59fb89cf753605348b06988063792913c2659fa0b4efb80bf06413ed2d",
+  "altered_verification_exit_code": 1
+}

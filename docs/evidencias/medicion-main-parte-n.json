@@ -1,0 +1,47 @@
+{
+  "main_revision": "982910967ed721561c2f443a04d565986fbb8c7f",
+  "merged_at": "2026-11-29T18:38:22Z",
+  "dependency_update": "https://github.com/hutsebautvictor-star/reportaudit-lab/pull/19",
+  "pipeline": {
+    "url": "https://github.com/hutsebautvictor-star/reportaudit-lab/actions/runs/46296381719",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "name": "SAST - CodeQL",
+        "conclusion": "success",
+        "url": "https://github.com/hutsebautvictor-star/reportaudit-lab/actions/runs/46296381719/job/141451196061"
+      },
+      {
+        "name": "SAST - SonarQube Cloud",
+        "conclusion": "success",
+        "url": "https://github.com/hutsebautvictor-star/reportaudit-lab/actions/runs/46296381719/job/141451196244"
+      }
+    ]
+  },
+  "pre_commit": {
+    "exit_code": 0,
+    "passed": true,
+    "evidence": "pre-commit-despues-main.txt"
+  },
+  "dependabot_open_at_capture": {},
+  "code_scanning_open_at_capture": [
+    {
+      "tool": "SonarCloud",
+      "rule": "python:S4502",
+      "url": "https://github.com/hutsebautvictor-star/reportaudit-lab/security/code-scanning/9"
+    }
+  ],
+  "sonarcloud": {
+    "analysis_of_merge": {
+      "revision": "982910967ed721561c2f443a04d565986fbb8c7f",
+      "date": "2026-11-29T18:38:47+0000"
+    },
+    "latest_revision_at_capture": "982910967ed721561c2f443a04d565986fbb8c7f",
+    "latest_metrics_at_capture": {
+      "coverage": "97.1",
+      "alert_status": "OK",
+      "vulnerabilities": "1",
+      "security_hotspots": "0"
+    }
+  }
+}

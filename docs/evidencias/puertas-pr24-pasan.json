@@ -1,0 +1,26 @@
+{
+  "pull_request": "https://github.com/hutsebautvictor-star/reportaudit-lab/pull/24",
+  "head": "ac7671355bcb70de40f5c7d37d9cdff083c4a02f",
+  "checks": [
+    {
+      "name": "SAST - SonarQube Cloud",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/hutsebautvictor-star/reportaudit-lab/actions/runs/46297034330/job/141453241701"
+    },
+    {
+      "name": "SAST - CodeQL",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/hutsebautvictor-star/reportaudit-lab/actions/runs/46297034330/job/141453241464"
+    },
+    {
+      "name": "SCA - pip-audit",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/hutsebautvictor-star/reportaudit-lab/actions/runs/46297034330/job/141453241719"
+    },
+    {
+      "name": "Secretos - Gitleaks",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/hutsebautvictor-star/reportaudit-lab/actions/runs/46297034330/job/141453241738"
+    }
+  ]
+}

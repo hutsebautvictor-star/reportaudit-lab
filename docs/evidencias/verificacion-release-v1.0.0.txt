@@ -1,0 +1,24 @@
+Release: https://github.com/hutsebautvictor-star/reportaudit-lab/releases/tag/v1.0.0
+Commit: a9c2ef106be06f387b778c23b19e3c14cff523a9
+Workflow: https://github.com/hutsebautvictor-star/reportaudit-lab/actions/runs/46298808762
+GitHub CLI: 2.106.0
+
+SHA-256
+reportaudit-1.0.0.tar.gz: OK
+reportaudit-sbom.cdx.json: OK
+
+Verificación de la atestación de procedencia
+Verificada (https://slsa.dev/provenance/v1)
+SHA-256 del sujeto: d9bda9b35166a1a5b1b5f1e599a33713854dcd5ac4aa179a8a67222a65a25902
+Código de salida: 0
+
+Verificación del SBOM atestado
+Verificada (https://cyclonedx.org/bom)
+SHA-256 del sujeto: d9bda9b35166a1a5b1b5f1e599a33713854dcd5ac4aa179a8a67222a65a25902
+Código de salida: 0
+
+Verificación de la copia alterada
+SHA-256 del original: d9bda9b35166a1a5b1b5f1e599a33713854dcd5ac4aa179a8a67222a65a25902
+SHA-256 de la copia: 54ecec59fb89cf753605348b06988063792913c2659fa0b4efb80bf06413ed2d
+Error: verifying with issuer "sigstore.dev"
+Código de salida: 1

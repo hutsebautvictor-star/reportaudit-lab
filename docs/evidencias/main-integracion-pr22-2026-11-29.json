@@ -1,0 +1,63 @@
+{
+  "main_merge_revision": "5f8af955a0173b271ac7dc08ef71d26c29bd6572",
+  "merged_at": "2026-11-29T18:04:01Z",
+  "pull_request": "https://github.com/hutsebautvictor-star/reportaudit-lab/pull/22",
+  "peer_approval": {
+    "reviewer": "pedromedinaps4-del",
+    "url": "https://github.com/hutsebautvictor-star/reportaudit-lab/pull/22#pullrequestreview-6104078737",
+    "commit": "af975e85a736a176c43ea115fab08da77c5a9a51",
+    "submitted_at": "2026-11-29T17:56:21Z"
+  },
+  "github_actions": {
+    "url": "https://github.com/hutsebautvictor-star/reportaudit-lab/actions/runs/46293093073",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "name": "SAST - SonarQube Cloud",
+        "conclusion": "success",
+        "url": "https://github.com/hutsebautvictor-star/reportaudit-lab/actions/runs/46293093073/job/141440883245"
+      },
+      {
+        "name": "SAST - CodeQL",
+        "conclusion": "success",
+        "url": "https://github.com/hutsebautvictor-star/reportaudit-lab/actions/runs/46293093073/job/141440883499"
+      }
+    ]
+  },
+  "main_alerts_at_capture": [
+    {
+      "number": 9,
+      "tool": "SonarCloud",
+      "rule": "python:S4502",
+      "url": "https://github.com/hutsebautvictor-star/reportaudit-lab/security/code-scanning/9"
+    }
+  ],
+  "dependabot_open_by_package_at_capture": {
+    "werkzeug": 7,
+    "flask": 1,
+    "jinja2": 5
+  },
+  "sonarqube_cloud": {
+    "analysis_of_merge": {
+      "revision": "5f8af955a0173b271ac7dc08ef71d26c29bd6572",
+      "date": "2026-11-29T18:04:26+0000",
+      "id": "b7be09b2-7edd-4038-ae28-05938e0c027d"
+    },
+    "branch_revision_at_capture": "9c9d530f85160bc3665b73d6b9a6bdda9a21a557",
+    "branch_metrics_at_capture": {
+      "coverage": "97.1",
+      "alert_status": "OK",
+      "vulnerabilities": "1",
+      "security_hotspots": "0"
+    },
+    "branch_open_issues_at_capture": [
+      {
+        "rule": "python:S4502",
+        "severity": "CRITICAL",
+        "component": "hutsebautvictor-star_reportaudit-lab:app/servicio.py",
+        "line": 25,
+        "type": "VULNERABILITY"
+      }
+    ]
+  }
+}

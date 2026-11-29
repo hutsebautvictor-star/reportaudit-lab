@@ -1,0 +1,53 @@
+{
+  "main_commit": "a9c2ef106be06f387b778c23b19e3c14cff523a9",
+  "pull_request": "https://github.com/hutsebautvictor-star/reportaudit-lab/pull/24",
+  "workflow": "https://github.com/hutsebautvictor-star/reportaudit-lab/actions/runs/46298592059",
+  "successful_jobs": [
+    {
+      "name": "SAST - SonarQube Cloud",
+      "conclusion": "success",
+      "url": "https://github.com/hutsebautvictor-star/reportaudit-lab/actions/runs/46298592059/job/141458095402"
+    },
+    {
+      "name": "SAST - CodeQL",
+      "conclusion": "success",
+      "url": "https://github.com/hutsebautvictor-star/reportaudit-lab/actions/runs/46298592059/job/141458095651"
+    },
+    {
+      "name": "SCA - pip-audit",
+      "conclusion": "success",
+      "url": "https://github.com/hutsebautvictor-star/reportaudit-lab/actions/runs/46298592059/job/141458095640"
+    },
+    {
+      "name": "Secretos - Gitleaks",
+      "conclusion": "success",
+      "url": "https://github.com/hutsebautvictor-star/reportaudit-lab/actions/runs/46298592059/job/141458095594"
+    }
+  ],
+  "required_checks_before": [
+    "SAST - SonarQube Cloud",
+    "SAST - CodeQL"
+  ],
+  "required_checks_after": [
+    {
+      "context": "SAST - SonarQube Cloud",
+      "app_id": 15368
+    },
+    {
+      "context": "SAST - CodeQL",
+      "app_id": 15368
+    },
+    {
+      "context": "SCA - pip-audit",
+      "app_id": 15368
+    },
+    {
+      "context": "Secretos - Gitleaks",
+      "app_id": 15368
+    }
+  ],
+  "strict_up_to_date": true,
+  "required_approvals": 1,
+  "dismiss_stale_reviews": true,
+  "enforce_admins": true
+}
