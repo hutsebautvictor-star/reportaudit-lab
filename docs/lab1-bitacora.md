@@ -133,13 +133,13 @@ La comparación usa como «después» el commit `9829109` de `main`, que incluye
 
 | Issue | Título | PR o evidencia de cierre |
 |---|---|---|
-| #1 | Adopt an international pull request template | [PR #14](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/14) |
-| #2 | Run SAST (SonarQube Cloud and CodeQL) on every pull request | [PR #21](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/21) |
-| #3 | Block insecure commits with a Semgrep pre-commit hook | [PR #15](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/15) |
-| #4 | Enable Dependabot alerts and security updates | [PR #16](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/16) |
-| #5 | Remediate the findings of the security audit | [PR #22](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/22) |
-| #6 | Upgrade the vulnerable dependencies | [PR #17](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/17) y [PR #19](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/19) |
-| #7 | Publish the audit log and the before/after evidence | [PR #20](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/20) |
+| #1 | Adopt an international pull request template | Pendiente |
+| #2 | Run SAST (SonarQube Cloud and CodeQL) on every pull request | Pendiente |
+| #3 | Block insecure commits with a Semgrep pre-commit hook | Pendiente |
+| #4 | Enable Dependabot alerts and security updates | Pendiente |
+| #5 | Remediate the findings of the security audit | Pendiente |
+| #6 | Upgrade the vulnerable dependencies | Pendiente |
+| #7 | Publish the audit log and the before/after evidence | Pendiente |
 | #8 | Detect ReportAudit credentials in the whole Git history | Pendiente |
 | #9 | Make SCA and secret scanning required checks on main | Pendiente |
 | #10 | Publish a security policy and a private vulnerability reporting channel | Pendiente |
@@ -197,6 +197,150 @@ Dependabot y Grype coinciden en los doce identificadores GHSA. La alerta de Werk
 - Los resultados del PR no sustituyen una medición de main después de fusionar. En main siguen el código original y las doce alertas de dependencias, con actualizaciones pendientes en los PR #17-19.
 - La entrega completa, las preguntas ausentes de la guía disponible y el bloque L-T siguen pendientes.
 
-## Medición de la Parte N en main
+## Continuación del 25 de noviembre de 2026
 
-Pedro revisó y aprobó las correcciones y las actualizaciones de dependencias. El registro de GitHub vincula la aprobación de las correcciones con la revisión fusionada. [Evidencia de revisión y fusión](evidencias/main-integracion-pr22-2026-11-29.json).
+La guía completa de 98 páginas incorpora el detalle de L–T. El estado de octubre se conserva arriba como registro histórico. Al consultar GitHub el 25 de noviembre, los PR #14 a #22 seguían abiertos con revisión obligatoria. Los archivos nuevos de esta sección se han preparado en una copia local basada en el PR #22.
+
+### L–N. Trivy, corrección y medición
+
+El [informe inicial de Trivy](evidencias/trivy-antes.json) registra 12 vulnerabilidades de dependencias y cero coincidencias de secretos con las reglas del escaneo. La auditoría manual sí encontró los dos valores incrustados. El PR #22 corrige el código. La medición final de dependencias y del código queda ligada a los resultados de `main` después de fusionar los PR.
+
+En una copia temporal del PR #22 probé la combinación de los cambios de los PR #17 y #19. El [lockfile candidato](evidencias/candidato-requirements.txt) usa Flask 3.1.3, Jinja2 3.1.6 y el Werkzeug 3.1.9 que resolvía el PR de Flask. Conservé el marcador de Colorama para Windows. Pasaron las [11 pruebas y `pip check`](evidencias/candidato-pruebas.txt) y Syft generó el [SBOM del candidato](evidencias/candidato-sbom.cyclonedx.json). Grype y Trivy excedieron el tiempo de espera durante la actualización o consulta de sus bases, según el [registro local](evidencias/candidato-resumen.json).
+
+### O. Secretos en el historial
+
+| Escaneo | Hallazgos | Alcance |
+|---|---:|---|
+| `gitleaks dir app`, reglas por defecto | 0 | Código corregido del PR #22 |
+| `gitleaks git . --log-opts=--all`, reglas por defecto | 7 | Historial de las referencias locales |
+| `gitleaks git . --log-opts=--all --config .gitleaks.toml` | 8 | Dos asignaciones incrustadas en el commit de importación y seis identificadores de incidencias de SonarQube |
+| `gitleaks dir app --config .gitleaks.toml` | 0 | Código corregido del PR #22 |
+| Historial con exclusiones de huellas verificadas | 2 | Se excluyen las seis coincidencias de identificadores de SonarQube. Los dos valores de la aplicación siguen detectándose. |
+
+La [evidencia local de Gitleaks](evidencias/gitleaks-verificacion-e-historial.json) recoge la versión 8.30.1, la comparación SHA-256 y los metadatos de cada hallazgo. Se comprobó que las seis coincidencias del JSON de SonarQube corresponden a campos `issues[].key`, identificadores de incidencias. `.gitleaksignore` contiene únicamente sus huellas, ligadas a la revisión y línea concretas. Los valores de la aplicación quedan fuera de las exclusiones hasta confirmar su naturaleza y, si procede, su revocación.
+
+### P. Comprobaciones obligatorias
+
+| Check | Estado |
+|---|---|
+| SAST - SonarQube Cloud | Configurado y verificado en el PR #21 |
+| SAST - CodeQL | Configurado y verificado en el PR #21 |
+| SCA - pip-audit | YAML preparado localmente. Pendiente de ejecución en GitHub y de exigirlo en `main`. |
+| Secretos - Gitleaks | YAML y regla preparados. Pendiente de ejecución en GitHub y de exigirlo en `main`. |
+
+El 26 de noviembre se comprobó en GitHub que *secret scanning* y *push protection* están activados y que `main` exige una revisión y los dos checks SAST. Queda registrar en GitHub la ejecución del control SCA y añadir los nuevos checks a la protección de `main` cuando se integren las actualizaciones.
+
+La [prueba local de pip-audit](evidencias/pip-audit-prueba-local.json) revisó los dos lockfiles sin instalar sus paquetes para el escaneo. El original devolvió 25 avisos y código de salida 1. El candidato devolvió cero avisos y código 0. Estos recuentos corresponden a pip-audit y su base consultada en noviembre. Los 12 avisos de octubre corresponden a otros escáneres y a su consulta de entonces. Falta comprobar el check en GitHub.
+
+### Q. Divulgación coordinada
+
+Política y período de soporte preparados en [SECURITY.md](../SECURITY.md). Pendientes su revisión, habilitar el canal privado y el simulacro del compañero. El identificador del borrador de aviso, CVSS, CWE, versiones y créditos se registrarán cuando exista el aviso privado.
+
+### R. Versión verificable
+
+Workflow de publicación preparado en [publicar-version.yml](../.github/workflows/publicar-version.yml). Quedan la revisión, la publicación desde un commit integrado, los cinco archivos de la Release y las comprobaciones de huellas y atestaciones. La verificación de una copia alterada se documentará a partir del paquete realmente publicado.
+
+### S. Scorecard
+
+Workflow preparado en [scorecard.yml](../.github/workflows/scorecard.yml) para ejecutarse en `main`, semanalmente o de forma manual. Puntuación y análisis de resultados pendientes de la primera ejecución en GitHub.
+
+### T. Expediente
+
+El [expediente preliminar](cra/expediente-evidencias.md) recoge las doce comprobaciones. Quedan los enlaces de la Release, el aviso privado, las ejecuciones finales y la revisión por el compañero.
+
+## Continuación del 26 de noviembre de 2026
+
+Se publicaron y comprobaron los seis [PR del bloque final](evidencias/estado-pr-bloque-final.json):
+
+| Parte | Borrador | Base provisional |
+|---|---|---|
+| O. Gitleaks | [#23](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/23) | PR de corrección #22 |
+| P. Controles SCA y secretos | [#24](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/24) | PR de Gitleaks #23 |
+| Q. Política de seguridad | [#25](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/25) | `main` |
+| R. Publicación firmada | [#26](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/26) | `main` |
+| S. Scorecard | [#27](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/27) | `main` |
+| T. Expediente | [#28](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/28) | PR de evidencias #20 |
+
+- GitHub confirmó que el canal privado de avisos está habilitado. Queda el simulacro con el compañero y la integración de la política.
+- En el [PR de prueba #29](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/29), se ejecutaron los cuatro controles sin cambiar las dependencias respecto de `main`. SCA - pip-audit falló según lo esperado con 25 avisos en tres paquetes. Gitleaks, CodeQL y SonarQube pasaron. El PR se cerró sin fusionar. Se conservan el [registro de GitHub Actions](evidencias/puerta-sca-pr29.json), la [captura del check fallido](evidencias/puerta-sca-pr29.jpg) y la [captura del cierre](evidencias/pr29-cerrado.jpg).
+- En la [prueba local del empaquetado](evidencias/paquete-prueba-local.json), el paso de publicación generó un archivo con los 59 ficheros versionados del commit de prueba. Rechazó una etiqueta inválida y un commit ajeno a la referencia de `main` simulada. Las huellas de la copia original y la alterada difieren. No se creó una Release ni se emitieron atestaciones con esta prueba.
+- El [PR #21](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/21) seguía pendiente de aprobación con los checks en verde al comprobarlo. El compañero debe aceptar la invitación antes de revisar. Cambiar la base de cada borrador apilado cuando se integre su PR anterior y verificar los checks antes de fusionar.
+
+## Continuación del 28 de noviembre de 2026
+
+- Pedro (`pedromedinaps4-del`) ya figura como colaborador con permiso de escritura. Aprobó los PR #14 a #19 y #21 a #22, excepto el #20, que sigue en borrador. Las aprobaciones corresponden a las revisiones que vio en GitHub.
+- Se fusionó el [PR #21](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/21) con su aprobación y los checks obligatorios en verde. En la [primera ejecución del pipeline en main](https://github.com/hutsebautvictor-star/reportaudit-lab/actions/runs/46142741642), CodeQL y SonarQube terminaron correctamente. La [línea base de main](evidencias/linea-base-main-2026-11-28.json) registra cuatro alertas abiertas de CodeQL y seis de SonarQube antes de integrar las correcciones.
+- Se actualizó el [PR #22](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/22) con el nuevo `main`. Sus checks pasaron en la revisión `af975e8`. GitHub invalidó la aprobación de la revisión anterior, de acuerdo con la regla de descartar aprobaciones cuando cambia el PR. Queda la nueva revisión de Pedro.
+- Se guardó una [captura del registro de Semgrep](evidencias/semgrep-commit-bloqueado.jpg) donde constan el bloqueo y el código de salida 1.
+
+## Continuación del 29 de noviembre de 2026
+
+Pedro aprobó la revisión `af975e8` del [PR #22](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/22#pullrequestreview-6104078737). GitHub integró las correcciones en el commit `5f8af95`. Pasaron SonarQube Cloud y CodeQL tanto antes de la fusión como en la [primera ejecución de main con el código corregido](https://github.com/hutsebautvictor-star/reportaudit-lab/actions/runs/46293093073). El [registro de la fusión](evidencias/main-integracion-pr22-2026-11-29.json) identifica la aprobación y distingue el commit de fusión de la revisión de la rama al capturar las métricas.
+
+| PR fusionado | Cambios integrados |
+|---|---|
+| [#22](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/22) | Correcciones de la aplicación y pruebas de regresión |
+| [#14](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/14) | Plantilla de pull requests |
+| [#17](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/17) | Flask 3.1.3 y Werkzeug 3.1.9 |
+| [#15](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/15) | Hook local de Semgrep |
+| [#16](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/16) | Configuración periódica de Dependabot |
+
+El [pipeline de main tras la última fusión](https://github.com/hutsebautvictor-star/reportaudit-lab/actions/runs/46293782833) terminó correctamente. GitHub cerró el [PR #30](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/30) de Werkzeug tras quedar integrada la misma versión en el #17.
+
+| Medición | Línea base | Estado intermedio en main |
+|---|---:|---|
+| Alertas abiertas de CodeQL | 4 | 0 |
+| Vulnerabilidades abiertas de SonarQube Cloud | 6 | 1, regla `python:S4502` en la inicialización de Flask |
+| Hotspots de SonarQube Cloud | 0 | 0 |
+| Cobertura de SonarQube Cloud | Sin medición | 97,1 % |
+| Alertas abiertas de Dependabot | 12 | 5, todas en Jinja2 3.1.2 |
+| Hallazgos de Grype en dependencias | 12 | 5, todos en Jinja2 3.1.2 |
+| Hallazgos de Trivy en dependencias | 12 | 5, todos en Jinja2 3.1.2 |
+
+El Quality Gate de SonarQube Cloud quedó en verde. El aviso de CSRF [sigue abierto](https://github.com/hutsebautvictor-star/reportaudit-lab/security/code-scanning/9). Se generó el [SBOM intermedio](evidencias/sbom-main-intermedio-2026-11-29.cyclonedx.json) y se guardaron los [resultados de escaneo](evidencias/sca-main-intermedio-2026-11-29.json) del commit `e5c2cc8`. La medición para la entrega se repetirá cuando Jinja2 se fusione.
+
+El [PR #19](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/19) ya incorpora la resolución del conflicto. El único cambio del PR frente a `main` es el salto de Jinja2 a 3.1.6. El [escaneo del candidato del PR #19](evidencias/sca-candidato-pr19-2026-11-29.json) registra cero hallazgos de Grype y Trivy en esa revisión. Sus controles de GitHub terminaron correctamente y queda la nueva aprobación de Pedro.
+
+Los PR [#23](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/23), [#25](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/25), [#26](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/26) y [#27](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/27) apuntan a `main`, tienen los controles publicados en verde y están listos para revisión. El #24 depende de la regla de Gitleaks y de la actualización de Jinja2. La publicación, el simulacro de aviso privado y el cierre del expediente siguen pendientes.
+
+### Evidencias de la Parte N y avance de O a R
+
+- Pedro aprobó el PR #19 actualizado. Se fusionó en `main` y se ejecutó el pipeline sobre `9829109`. La medición de la Parte N quedó guardada en [GitHub y SonarQube Cloud](evidencias/medicion-main-parte-n.json) y en el [registro SCA](evidencias/sca-despues.json). Grype, Trivy, Dependabot y CodeQL dieron cero hallazgos abiertos en sus respectivos ámbitos. Se publicó el [PR #20](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/20) con la bitácora y las evidencias para revisión.
+- Los PR [#23](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/23), [#25](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/25) y [#26](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/26) se fusionaron con la aprobación de Pedro. `main` ya incluye la regla de Gitleaks, la política de seguridad y el workflow de publicación firmada.
+- En el [PR #24](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/24) pasaron [los cuatro controles](evidencias/puertas-pr24-pasan.json). Queda la aprobación de Pedro, su fusión y configurar pip-audit y Gitleaks como controles obligatorios de `main`.
+- GitHub no registraba avisos del simulacro privado al consultar el repositorio. La versión `v1.0.0` y sus atestaciones quedan pendientes de publicación.
+
+### Primera medición de OpenSSF Scorecard
+
+El [PR #27](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/27) se fusionó con la aprobación de Pedro. La [primera ejecución de Scorecard](https://github.com/hutsebautvictor-star/reportaudit-lab/actions/runs/46297020632) terminó correctamente y publicó **7,1/10** para `fd4cec6`. El [informe completo](evidencias/scorecard-main-2026-11-29.json) conserva el commit, la fecha y el resultado de cada comprobación.
+
+| Comprobación | Puntuación | Interpretación |
+|---|---:|---|
+| Code-Review, CI-Tests, SAST y Security-Policy | 10/10 cada una | Scorecard reconoció las revisiones, la ejecución de CI y SAST y la política de seguridad. |
+| Maintained | 0/10 | El repositorio tenía menos de 90 días, como corresponde a un proyecto de laboratorio reciente. |
+| Pinned-Dependencies | 0/10 | Hay acciones referenciadas por etiquetas en varios workflows. |
+| Signed-Releases | Sin puntuación | Aún no había releases que verificar. |
+| Branch-Protection | Sin puntuación | El token de Scorecard carecía de acceso a la regla clásica. La API de GitHub confirmó una aprobación y los dos checks SAST obligatorios. |
+
+### Controles obligatorios y publicación de la versión
+
+Pedro aprobó la [bitácora de la Parte N en #20](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/20) y los [controles nuevos en #24](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/24). Tras fusionar ambos, los cuatro trabajos pasaron sobre el commit `a9c2ef1`. GitHub exige hoy esos cuatro checks, una aprobación y que la rama esté al día. El [registro de protección](evidencias/puertas-main-2026-11-29.json) conserva los resultados y la configuración.
+
+| Control | Resultado de la prueba #29 | Obligatorio en `main` |
+|---|---|---|
+| SAST - SonarQube Cloud | Pasó | Sí |
+| SAST - CodeQL | Pasó | Sí |
+| SCA - pip-audit | Falló con 25 avisos en el lockfile inicial | Sí |
+| Secretos - Gitleaks | Pasó | Sí |
+
+Se publicó la [Release v1.0.0](https://github.com/hutsebautvictor-star/reportaudit-lab/releases/tag/v1.0.0) desde `a9c2ef1`. Se verificaron los dos SHA-256, la procedencia SLSA y el SBOM atestado usando los bundles descargados y la identidad del workflow. Una copia alterada localmente falló la verificación. Las [salidas](evidencias/verificacion-release-v1.0.0.txt) identifican el repositorio, la etiqueta y los resultados. El [registro de la Release](evidencias/release-v1.0.0.json) conserva las huellas de sus cinco archivos.
+
+Las sumas detectan cambios respecto a las huellas publicadas. La atestación de procedencia confirma la identidad del workflow y del commit que produjo el paquete. La atestación del SBOM vincula el inventario con ese archivo. Estas comprobaciones no detectan un fallo presente en el código que el workflow legítimo empaquetó.
+
+### Simulacro de divulgación y revisión del expediente
+
+Pedro (`pedromedinaps4-del`) envió el [informe privado GHSA-9gf6-jw7p-cmm5](https://github.com/hutsebautvictor-star/reportaudit-lab/security/advisories/GHSA-9gf6-jw7p-cmm5). Acepté el informe como borrador privado y mantuve su crédito como informante. El alcance del simulacro comprende versiones anteriores a `1.0.0`. La corrección se integró en el [PR #22](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/22) y forma parte de `1.0.0`.
+
+El borrador registra CWE-89 y CVSS 3.1 de 6,2 (media), con el vector `CVSS:3.1/AV:L/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N`. La evaluación toma como referencia el arranque documentado en la interfaz local y el impacto sobre la confidencialidad. El borrador sigue visible para las personas autorizadas.
+
+En su [revisión externa de la #28](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/28#pullrequestreview-6104392060), Pedro confirmó cinco enlaces y comparó la huella del paquete publicado con la de sus dos atestaciones. También comprobó el rechazo de la copia alterada y los ocho checks en verde para la revisión que aprobó.

@@ -1,0 +1,8 @@
+{
+  "release": "https://github.com/hutsebautvictor-star/reportaudit-lab/releases/tag/v1.0.0",
+  "commit": "a9c2ef106be06f387b778c23b19e3c14cff523a9",
+  "sbom": "reportaudit-sbom.cdx.json",
+  "sbom_sha256": "07064765d809ef46b18049d038dc1d0c5815b81da14e197a4da7df418d1617de",
+  "database_built": "2026-11-29T06:20:13Z",
+  "findings": []
+}
