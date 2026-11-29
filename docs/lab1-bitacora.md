@@ -337,4 +337,10 @@ Se publicó la [Release v1.0.0](https://github.com/hutsebautvictor-star/reportau
 
 Las sumas detectan cambios respecto a las huellas publicadas. La atestación de procedencia confirma la identidad del workflow y del commit que produjo el paquete. La atestación del SBOM vincula el inventario con ese archivo. Estas comprobaciones no detectan un fallo presente en el código que el workflow legítimo empaquetó.
 
-La política indica cómo comunicar una incidencia por el canal privado y establece el período de soporte. Al consultar el repositorio, GitHub confirmó el canal activo y no registró un aviso del simulacro de Pedro. Quedan ese paso y la revisión externa del expediente.
+### Simulacro de divulgación y revisión del expediente
+
+Pedro (`pedromedinaps4-del`) envió el [informe privado GHSA-9gf6-jw7p-cmm5](https://github.com/hutsebautvictor-star/reportaudit-lab/security/advisories/GHSA-9gf6-jw7p-cmm5). Acepté el informe como borrador privado y mantuve su crédito como informante. El alcance del simulacro comprende versiones anteriores a `1.0.0`. La corrección se integró en el [PR #22](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/22) y forma parte de `1.0.0`.
+
+El borrador registra CWE-89 y CVSS 3.1 de 6,2 (media), con el vector `CVSS:3.1/AV:L/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N`. La evaluación toma como referencia el arranque documentado en la interfaz local y el impacto sobre la confidencialidad. El borrador sigue visible para las personas autorizadas.
+
+En su [revisión externa de la #28](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/28#pullrequestreview-6104392060), Pedro confirmó cinco enlaces y comparó la huella del paquete publicado con la de sus dos atestaciones. También comprobó el rechazo de la copia alterada y los ocho checks en verde para la revisión que aprobó.

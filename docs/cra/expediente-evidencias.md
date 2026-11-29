@@ -1,11 +1,11 @@
-# Expediente preliminar de evidencias de ReportAudit
+# Expediente de evidencias de ReportAudit
 
 - Repositorio: https://github.com/hutsebautvictor-star/reportaudit-lab
 - Versión: [`v1.0.0`](https://github.com/hutsebautvictor-star/reportaudit-lab/releases/tag/v1.0.0)
 - Actualizado: 2026-11-29
 - Responsable: `hutsebautvictor-star`
 
-El expediente vincula la versión publicada con el commit `a9c2ef1`, su pipeline y la verificación de los archivos descargados. El simulacro de divulgación coordinada sigue pendiente del aviso privado del compañero.
+El expediente vincula la versión publicada con el commit `a9c2ef1`, su pipeline y la verificación de los archivos descargados. Pedro presentó el aviso del simulacro y GitHub lo conserva como borrador privado.
 
 | # | Requisito | Referencia de la guía | Evidencia disponible o pendiente | Cómo verificarla |
 |---:|---|---|---|---|
@@ -15,7 +15,7 @@ El expediente vincula la versión publicada con el commit `a9c2ef1`, su pipeline
 | 4 | Inventario de componentes | Anexo I, Parte II, 1 | [SBOM de la Release](https://github.com/hutsebautvictor-star/reportaudit-lab/releases/download/v1.0.0/reportaudit-sbom.cdx.json) y [SBOM inicial](../evidencias/sbom.cyclonedx.json). | Abrir `components` y comparar las versiones con [requirements.txt en v1.0.0](https://github.com/hutsebautvictor-star/reportaudit-lab/blob/v1.0.0/requirements.txt). |
 | 5 | Corrección de vulnerabilidades de dependencias | Anexo I, Parte II, 2 | [Flask y Werkzeug en #17](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/17), [Jinja2 en #19](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/19), [Dependabot tras la fusión](../evidencias/medicion-main-parte-n.json) y [prueba de bloqueo](../evidencias/puerta-sca-pr29.json). | Comparar las versiones y consultar la ejecución fallida del PR #29, que quedó cerrado sin fusionar. |
 | 6 | Pruebas y revisiones periódicas | Anexo I, Parte II, 3 | [Medición de la Parte N](../evidencias/medicion-main-parte-n.json), [workflow de Scorecard](../../.github/workflows/scorecard.yml) y [primera puntuación de Scorecard, 7,1/10](../evidencias/scorecard-main-2026-11-29.json). | Consultar los checks de los PR en Actions y confirmar el disparador semanal en el workflow. |
-| 7 | Información sobre vulnerabilidades corregidas | Anexo I, Parte II, 4 | [Corrección integrada](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/22). El aviso privado del simulacro está pendiente y será visible para los colaboradores autorizados. | Seguir el diff de la corrección. El borrador privado se comprobará en *Security → Advisories* cuando llegue el informe. |
+| 7 | Información sobre vulnerabilidades corregidas | Anexo I, Parte II, 4 | [GHSA-9gf6-jw7p-cmm5](https://github.com/hutsebautvictor-star/reportaudit-lab/security/advisories/GHSA-9gf6-jw7p-cmm5), borrador privado visible para colaboradores autorizados. GitHub acredita a Pedro como informante. [Corrección integrada](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/22). | Abrir el borrador en *Security → Advisories* con acceso autorizado. Comprobar el crédito, el alcance histórico anterior a `1.0.0` y la versión corregida `1.0.0`. |
 | 8 | Política de divulgación coordinada | Anexo I, Parte II, 5 | [Política publicada](../../SECURITY.md) y [revisión del PR #25](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/25). | Abrir *Security → Policy* y contrastar el contacto y los plazos con el archivo de `main`. |
 | 9 | Contacto para comunicar vulnerabilidades | Anexo I, Parte II, 6 | [Formulario privado habilitado](https://github.com/hutsebautvictor-star/reportaudit-lab/security/advisories/new). | Abrir *Security → Report a vulnerability* con una cuenta que colabore en el simulacro. |
 | 10 | Distribución segura de actualizaciones | Anexo I, Parte II, 7 | [Release v1.0.0](https://github.com/hutsebautvictor-star/reportaudit-lab/releases/tag/v1.0.0) y [verificación de huellas y firmas](../evidencias/verificacion-release-v1.0.0.txt). | Descargar el paquete, el SBOM y `SHA256SUMS`. Ejecutar `sha256sum -c SHA256SUMS` y las dos verificaciones de `SECURITY.md`. |
