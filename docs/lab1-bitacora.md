@@ -1,6 +1,6 @@
 # Laboratorio 1 — Bitácora de auditoría de la cadena de suministro
 
-- **Autor/a:** ESCRIBE_AQUÍ_TU_NOMBRE_Y_APELLIDOS
+- **Autor/a:** Víctor Hutsebaut Mendoza
 - **Repositorio:** https://github.com/hutsebautvictor-star/reportaudit-lab
 - **Sistema operativo y versión de Python usados:** Ubuntu 24.04 LTS en WSL2; Python 3.12.3.
 
@@ -43,15 +43,16 @@ llegues a la parte correspondiente.
 
 | Hallazgo | Manual (B) | SonarQube for IDE sin conexión (D) | SonarQube for IDE en Connected Mode (E) | SonarQube Cloud (F) | CodeQL (F) | Semgrep (G) | Trivy (K) |
 |---|---|---|---|---|---|---|---|
-| H1 Inyección SQL en `buscar_reportes_cliente` | ✓, lectura del código | Pendiente | Pendiente | Pendiente | Pendiente | ✗ | n/a |
-| H2 Inyección de comandos en `convertir_a_pdf` | ✓, lectura del código | Pendiente | Pendiente | Pendiente | Pendiente | ✗ | n/a |
-| H3 Deserialización YAML insegura en `cargar_configuracion` | ✓, lectura del código | Pendiente | Pendiente | Pendiente | Pendiente | ✓, avoid-pyyaml-load | n/a |
-| H4 Hash MD5 en `hash_password_legacy` | ✓, lectura del código | Pendiente | Pendiente | Pendiente | Pendiente | ✓, insecure-hash-algorithm-md5 y md5-used-as-password | n/a |
-| H5 Clave de API escrita en el código | ✓, lectura del código | Pendiente | Pendiente | Pendiente | Pendiente | ✗ | ✗ |
-| H6 Contraseña SMTP escrita en el código | ✓, lectura del código | Pendiente | Pendiente | Pendiente | Pendiente | ✗ | ✗ |
+| H1 Inyección SQL en `buscar_reportes_cliente` | ✓, lectura del código | Pendiente | Pendiente | ✓, S3649 | ✗, PR #21 | ✗ | n/a |
+| H2 Inyección de comandos en `convertir_a_pdf` | ✓, lectura del código | Pendiente | Pendiente | ✓, S2076 | ✗, PR #21 | ✗ | n/a |
+| H3 Deserialización YAML insegura en `cargar_configuracion` | ✓, lectura del código | Pendiente | Pendiente | ✗ | ✗, PR #21 | ✓, avoid-pyyaml-load | n/a |
+| H4 Hash MD5 en `hash_password_legacy` | ✓, lectura del código | Pendiente | Pendiente | ✓, S4790 | ✗, PR #21 | ✓, insecure-hash-algorithm-md5 y md5-used-as-password | n/a |
+| H5 Clave de API escrita en el código | ✓, lectura del código | Pendiente | Pendiente | ✗ | ✗, PR #21 | ✗ | ✗ |
+| H6 Contraseña SMTP escrita en el código | ✓, lectura del código | Pendiente | Pendiente | ✓, S2068 y S7552 | ✗, PR #21 | ✗ | ✗ |
 
-**Conclusión de la matriz** (Parte K): ¿alguna herramienta lo detectó todo? ¿Qué
-te dice eso sobre depender de una sola herramienta?
+La columna Cloud corresponde al [análisis automático inicial](evidencias/sonar-automatico-antes-issues.json). La de CodeQL corresponde al [PR #21](evidencias/codeql-pr21-analyses.json).
+
+**Conclusión de la matriz.** Semgrep señaló YAML y MD5. El análisis inicial de SonarQube Cloud señaló SQL, argumentos de comandos, hash y la contraseña SMTP, entre otros avisos. Trivy encontró avisos de dependencias pero no reconoció las dos credenciales del código con las reglas usadas. Las detecciones dependen de las reglas y del alcance de cada escáner. Las dos mediciones del editor siguen pendientes.
 
 ---
 
@@ -83,12 +84,9 @@ te dice eso sobre depender de una sola herramienta?
 | jinja2 | 3.1.2 | Transitiva (# via flask) | [CVE-2024-56201 / GHSA-gmj6-6f8f-6699](https://github.com/advisories/GHSA-gmj6-6f8f-6699) | Medium | 3.1.5 | No en las rutas actuales: app/servicio.py responde con jsonify y no renderiza plantillas no confiables. | Actualizar igualmente; reevaluar ante cambios de código o entorno |
 | flask | 3.0.0 | Directa (# via -r requirements.in) | [CVE-2026-27205 / GHSA-68rp-wp8r-4726](https://github.com/advisories/GHSA-68rp-wp8r-4726) | Low | 3.1.3 | No se observa acceso a session ni un proxy de caché en el arranque documentado; no se cumplen las condiciones del aviso. | Actualizar igualmente; reevaluar ante cambios de código o entorno |
 
-**Comparación con Dependabot** (Parte H): ¿las alertas coinciden con Grype? Explica
-cualquier diferencia.
+**Comparación con Dependabot.** Los dos informes iniciales coinciden en 12 avisos tras comparar sus identificadores GHSA. Véanse [Dependabot](evidencias/dependabot-antes.json) y [Grype](evidencias/grype-antes.json).
 
-**Documento VEX:** copia `plantillas/reportaudit.openvex.json` a
-`docs/evidencias/`, rellénalo, enlázalo aquí y resume en una frase la
-justificación.
+**Documento VEX.** El [VEX de ReportAudit](evidencias/reportaudit.openvex.json) justifica que CVE-2024-34069 no afecta al arranque documentado porque este mantiene desactivado el depurador de Werkzeug. Se recomienda actualizar el paquete igualmente.
 
 ---
 
@@ -96,46 +94,58 @@ justificación.
 
 | Medida | Antes | Después |
 |---|---|---|
-| Hallazgos de Semgrep en `app/` | 3 | 0 en la rama de corrección |
-| Alertas abiertas de CodeQL (Security → Code scanning) |  |  |
-| Vulnerabilidades en SonarQube Cloud (rama main) |  |  |
-| Security Hotspots por revisar en SonarQube Cloud |  |  |
-| Vulnerabilidades de Grype sobre el SBOM | 12 | Pendiente |
-| Alertas abiertas de Dependabot | 12 | Pendiente |
+| Hallazgos de Semgrep en `app/` | 3 | 0. El hook pasó sobre `main`. |
+| Alertas abiertas de CodeQL en `main` | 4 en la primera ejecución del pipeline | 0 |
+| Vulnerabilidades en SonarQube Cloud en `main` | 6 | 1, regla `python:S4502`. Quality Gate en verde. |
+| Security Hotspots por revisar en SonarQube Cloud | 0 | 0 |
+| Vulnerabilidades de Grype sobre el SBOM | 12 | 0 |
+| Alertas abiertas de Dependabot | 12 | 0 |
+| Vulnerabilidades detectadas por Trivy | 12 | 0 |
+
+La comparación usa como «después» el commit `9829109` de `main`, que incluye Flask 3.1.3, Werkzeug 3.1.9 y Jinja2 3.1.6. El [pipeline](https://github.com/hutsebautvictor-star/reportaudit-lab/actions/runs/46296381719) terminó correctamente. SonarQube Cloud midió una cobertura del 97,1 %. El [aviso de CSRF](https://github.com/hutsebautvictor-star/reportaudit-lab/security/code-scanning/9) sigue abierto.
+
+- [SBOM posterior](evidencias/sbom-despues.cyclonedx.json), [informe de Grype](evidencias/grype-despues.txt) e [informe de Trivy](evidencias/trivy-despues.txt).
+- [Medición en GitHub y SonarQube Cloud](evidencias/medicion-main-parte-n.json) y [ejecución del hook de Semgrep](evidencias/pre-commit-despues-main.txt).
 
 ---
 
 ## Preguntas de comprobación (Sección 7 de la guía)
 
-1.
-2.
-3.
-4.
-5.
-6.
-7.
-8.
-9.
-10.
-11.
-12.
+1. En Windows abro VS Code y el navegador. En Ubuntu se guardan la copia de trabajo y el entorno virtual, y se ejecutan Python, Git y los escáneres del laboratorio. GitHub guarda el historial remoto y ejecuta las comprobaciones de los PR. Usar Ubuntu mantiene el entorno local alineado con los runners Linux.
+2. Flask aparece en `requirements.in` porque el proyecto lo usa directamente. Werkzeug llega a través de Flask. Lo indica el comentario `# via flask` del lockfile y ambos figuran en el [SBOM inicial](evidencias/sbom.cyclonedx.json).
+3. El *source* es el punto de entrada de un dato y el *sink* es la operación sensible que lo consume. En el código original, `servicio.py` recibía el nombre del cliente y `reporte_auditoria.py` lo incorporaba a la consulta que ejecutaba SQLite.
+4. El apóstrofo del nombre rompía la sintaxis porque el código concatenaba el dato en una cadena SQL. Eso indica que la entrada podía alterar la estructura de la consulta. La corrección pasa el nombre como parámetro, de modo que SQLite lo interpreta como un valor.
+5. El hook de Semgrep puede bloquear un commit en la copia local y da feedback inmediato. SonarQube Cloud y CodeQL vuelven a analizar el PR en GitHub, donde los resultados pueden exigirse para fusionar. El hook local requiere instalación y se puede omitir.
+6. Cada análisis tiene reglas y un alcance diferentes. En este caso Semgrep detectó la carga insegura de YAML, SonarQube Cloud señaló problemas de SQL y comandos, y Trivy encontró vulnerabilidades de paquetes. La matriz permite comparar qué vio cada uno.
+7. El PR de código corrige operaciones inseguras de la aplicación, que son el objeto del análisis de CodeQL. Dependabot sigue los paquetes y sus versiones, así que sus alertas se cierran cuando se integran versiones corregidas.
+8. Borrar un valor del código actual deja las copias antiguas en el historial de Git. Si corresponde a una credencial real, hay que revocarla en el proveedor y almacenar su sustituta fuera del repositorio.
+9. VEX deja constancia del paquete, el aviso, el estado y la razón por la que una configuración concreta no está afectada. En este caso, el depurador vulnerable de Werkzeug queda fuera del arranque documentado. La decisión se revisaría si cambia ese arranque.
+10. La comparación SHA-256 detecta discrepancias con el archivo de huellas publicado. Si se sustituyen a la vez el binario y las huellas en el origen, pueden seguir coincidiendo. Por eso importan también la procedencia y la seguridad del canal de distribución.
+11. El escaneo de la carpeta actual revisa los archivos corregidos. El escaneo de Git incluye los commits que introdujeron los dos valores. Si alguno fuera real, la revocación en el proveedor es lo que invalida las copias existentes. Una exclusión de huella solo modifica el resultado del escáner.
+12. En la fase inicial, el lockfile contiene avisos conocidos y exigir de inmediato el check bloquearía también los PR que preparan la corrección. Primero se corrige e integra esa línea base y, una vez limpia, se exige el check para evitar retrocesos.
+13. Dependabot vigila las dependencias del repositorio y abre alertas o propuestas incluso si nadie cambia el código. El check de pip-audit revisa las versiones fijadas del PR cuando corre el pipeline y puede bloquear su fusión.
+14. Las sumas verifican la coincidencia de los archivos con el listado descargado. Las atestaciones enlazan criptográficamente el archivo con el repositorio y el workflow, y vinculan el SBOM al mismo artefacto. Estas comprobaciones no sustituyen una revisión del contenido ni protegen frente a un workflow legítimo comprometido.
+15. El canal privado permite investigar y preparar una corrección sin exponer el problema al público antes del parche. `SECURITY.md` indica qué versiones reciben soporte, cómo contactar y qué respuesta se puede esperar.
+16. Un 0 en *Maintained* puede reflejar el poco historial o la baja frecuencia de cambios de un repositorio docente. Hay que leer la señal junto con su criterio y el contexto. La puntuación de ReportAudit está pendiente de medir con su propio workflow.
+17. En B5 de la Práctica 2 (pág. 9) propuse un informe SCA con VEX, pruebas de configuración y un SBOM de cada versión ligado a la huella del paquete. Ya puedo enseñar los [resultados de Grype](evidencias/grype-antes.txt), el [VEX](evidencias/reportaudit.openvex.json), las [pruebas de corrección](evidencias/pruebas-correcciones.txt) y el [SBOM inicial](evidencias/sbom.cyclonedx.json). Quedan el SBOM atestado de la versión publicada, su firma y el registro de recepción del aviso privado, que también anticipé en B5.
 
 ## Backlog del laboratorio (Issues)
 
 | Issue | Título | PR o evidencia de cierre |
 |---|---|---|
-| #1 | Adopt an international pull request template | Pendiente |
-| #2 | Run SAST (SonarQube Cloud and CodeQL) on every pull request | Pendiente |
-| #3 | Block insecure commits with a Semgrep pre-commit hook | Pendiente |
-| #4 | Enable Dependabot alerts and security updates | Pendiente |
-| #5 | Remediate the findings of the security audit | Pendiente |
-| #6 | Upgrade the vulnerable dependencies | Pendiente |
-| #7 | Publish the audit log and the before/after evidence | Pendiente |
+| #1 | Adopt an international pull request template | [PR #14](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/14) |
+| #2 | Run SAST (SonarQube Cloud and CodeQL) on every pull request | [PR #21](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/21) |
+| #3 | Block insecure commits with a Semgrep pre-commit hook | [PR #15](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/15) |
+| #4 | Enable Dependabot alerts and security updates | [PR #16](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/16) |
+| #5 | Remediate the findings of the security audit | [PR #22](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/22) |
+| #6 | Upgrade the vulnerable dependencies | [PR #17](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/17) y [PR #19](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/19) |
+| #7 | Publish the audit log and the before/after evidence | [PR #20](https://github.com/hutsebautvictor-star/reportaudit-lab/pull/20) |
 | #8 | Detect ReportAudit credentials in the whole Git history | Pendiente |
 | #9 | Make SCA and secret scanning required checks on main | Pendiente |
 | #10 | Publish a security policy and a private vulnerability reporting channel | Pendiente |
 | #11 | Release v1.0.0 with an SBOM and signed provenance | Pendiente |
 | #12 | Measure supply-chain maturity with OpenSSF Scorecard | Pendiente |
+| #13 | Build the CRA evidence index | Expediente preliminar preparado en la copia local |
 
 ## Estado al 2026-10-05
 
@@ -186,3 +196,7 @@ Dependabot y Grype coinciden en los doce identificadores GHSA. La alerta de Werk
 - La rama incluye el pipeline del PR #21, que debe fusionarse primero. Todos los PR siguen pendientes de aprobación del compañero; no se ha eludido la protección de main.
 - Los resultados del PR no sustituyen una medición de main después de fusionar. En main siguen el código original y las doce alertas de dependencias, con actualizaciones pendientes en los PR #17-19.
 - La entrega completa, las preguntas ausentes de la guía disponible y el bloque L-T siguen pendientes.
+
+## Medición de la Parte N en main
+
+Pedro revisó y aprobó las correcciones y las actualizaciones de dependencias. El registro de GitHub vincula la aprobación de las correcciones con la revisión fusionada. [Evidencia de revisión y fusión](evidencias/main-integracion-pr22-2026-11-29.json).
