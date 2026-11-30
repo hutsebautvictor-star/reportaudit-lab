@@ -34,7 +34,7 @@ jobs:
           tar -xzf "dist/$package.tar.gz" -C release-source
 
       - name: Generar el SBOM del código empaquetado
-        uses: anchore/sbom-action@v0.24.3
+        uses: anchore/sbom-action@v0.24.4
         with:
           path: release-source
           format: cyclonedx-json
